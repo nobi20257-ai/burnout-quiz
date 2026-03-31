@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上班族厭世指數測驗</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700;900&family=Dela+Gothic+One&display=swap');
+
+  :root {
+    --cream: #FFF8EE;
+    --brown: #3D2B1F;
+    --orange: #FF6B35;
+    --yellow: #FFD166;
+    --green: #06D6A0;
+    --pink: #EF476F;
+    --blue: #118AB2;
+    --bg: #FFF8EE;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── background doodles ── */
+  .bg-doodle {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .bg-doodle svg { width: 100%; height: 100%; }
+
+  /* ── screens ── */
+  .screen {
+    display: none;
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    padding: 24px 20px 40px;
+    animation: fadeIn .5s ease;
+  }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── start screen ── */
+  #start { justify-content: center; gap: 24px; text-align: center; }
+
+  .title-badge {
+    background: var(--brown);
+    color: var(--yellow);
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: clamp(28px, 7vw, 52px);
+    padding: 18px 36px;
+    border-radius: 20px;
+    border: 4px solid var(--orange);
+    box-shadow: 6px 6px 0 var(--orange);
+    line-height: 1.2;
+    position: relative;
+  }
+  .title-badge small {
+    display: block;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: clamp(13px, 3vw, 18px);
+    font-weight: 300;
+    color: var(--cream);
+    margin-top: 6px;
+    letter-spacing: 2px;
+  }
+
+  .hero-illo { width: min(280px, 80vw); margin: 0 auto; }
+
+  .desc-card {
+    background: white;
+    border: 3px solid var(--brown);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 5px 5px 0 var(--brown);
+    max-width: 480px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--brown);
+  }
+
+  .btn-start {
+    background: var(--orange);
+    color: white;
+    border: 3px solid var(--brown);
+    border-radius: 50px;
+    padding: 16px 48px;
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 5px 5px 0 var(--brown);
+    transition: transform .15s, box-shadow .15s;
+    letter-spacing: 2px;
+  }
+  .btn-start:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 var(--brown); }
+  .btn-start:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--brown); }
+
+  /* ── quiz screen ── */
+  #quiz { gap: 20px; max-width: 600px; margin: 0 auto; width: 100%; }
+
+  .progress-wrap { width: 100%; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--brown); font-weight: 700; margin-bottom: 8px; }
+  .progress-bar { height: 12px; background: #e0d5c8; border-radius: 20px; border: 2px solid var(--brown); overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--pink)); border-radius: 20px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+
+  .q-emoji { font-size: 48px; text-align: center; }
+
+  .q-card {
+    background: white;
+    border: 3px solid var(--brown);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 5px 5px 0 var(--brown);
+    width: 100%;
+    font-size: clamp(15px, 3.5vw, 18px);
+    font-weight: 700;
+    color: var(--brown);
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+
+  .opt-btn {
+    background: white;
+    border: 3px solid var(--brown);
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: clamp(13px, 3vw, 15px);
+    color: var(--brown);
+    cursor: pointer;
+    text-align: left;
+    box-shadow: 4px 4px 0 var(--brown);
+    transition: all .15s;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .opt-btn:hover { background: var(--yellow); transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--brown); }
+  .opt-btn:active { transform: translate(1px,1px); box-shadow: 2px 2px 0 var(--brown); }
+  .opt-btn.selected { background: var(--orange); color: white; border-color: var(--brown); }
+
+  .opt-letter {
+    background: var(--brown);
+    color: var(--yellow);
+    border-radius: 8px;
+    min-width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; flex-shrink: 0;
+  }
+  .opt-btn.selected .opt-letter { background: white; color: var(--brown); }
+
+  /* ── result screen ── */
+  #result { gap: 20px; max-width: 600px; margin: 0 auto; width: 100%; text-align: center; }
+
+  .result-header {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: clamp(22px, 5vw, 32px);
+    color: var(--brown);
+    line-height: 1.3;
+  }
+
+  .burnout-meter {
+    width: 100%;
+    background: white;
+    border: 3px solid var(--brown);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 5px 5px 0 var(--brown);
+  }
+  .meter-label { font-size: 14px; color: var(--brown); margin-bottom: 10px; font-weight: 700; }
+  .meter-bar { height: 28px; background: #e0d5c8; border-radius: 20px; border: 2px solid var(--brown); overflow: hidden; position: relative; }
+  .meter-fill { height: 100%; border-radius: 20px; transition: width 1.5s cubic-bezier(.4,0,.2,1); position: relative; }
+  .meter-pct {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-weight: 900; font-size: 14px; color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,.3);
+  }
+
+  .persona-card {
+    background: white;
+    border: 3px solid var(--brown);
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 6px 6px 0 var(--brown);
+    width: 100%;
+  }
+  .persona-illo { display:flex; justify-content:center; margin-bottom:12px; }
+  .persona-illo svg { filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.12)); }
+  .persona-type {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: clamp(18px, 4vw, 26px);
+    color: var(--orange);
+    margin-bottom: 8px;
+  }
+  .persona-subtitle { font-size: 13px; color: #888; margin-bottom: 16px; }
+  .persona-desc { font-size: 14px; line-height: 1.9; color: var(--brown); text-align: left; }
+
+  .advice-card {
+    background: var(--yellow);
+    border: 3px solid var(--brown);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 5px 5px 0 var(--brown);
+    width: 100%;
+    text-align: left;
+  }
+  .advice-title {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 18px;
+    color: var(--brown);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .advice-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .advice-list li {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 14px; line-height: 1.7; color: var(--brown);
+  }
+  .advice-list li::before { content: "→"; font-weight: 900; flex-shrink: 0; color: var(--orange); }
+
+  .btn-retry {
+    background: var(--brown);
+    color: var(--yellow);
+    border: none;
+    border-radius: 50px;
+    padding: 14px 44px;
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--orange);
+    transition: all .15s;
+    letter-spacing: 2px;
+  }
+  .btn-retry:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--orange); }
+
+  /* ── nickname screen ── */
+  #nickname { justify-content: center; gap: 28px; text-align: center; }
+
+  .nickname-box {
+    background: white;
+    border: 3px solid var(--brown);
+    border-radius: 24px;
+    padding: 36px 28px;
+    box-shadow: 6px 6px 0 var(--brown);
+    max-width: 440px;
+    width: 100%;
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+  }
+  .nickname-title {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: clamp(18px, 4vw, 24px);
+    color: var(--brown);
+    line-height: 1.4;
+  }
+  .nickname-sub { font-size: 14px; color: #888; line-height: 1.7; }
+
+  .nickname-input {
+    width: 100%;
+    border: 3px solid var(--brown);
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 20px;
+    color: var(--brown);
+    background: var(--cream);
+    text-align: center;
+    outline: none;
+    box-shadow: inset 2px 2px 0 rgba(0,0,0,.06);
+    transition: border-color .2s, box-shadow .2s;
+    letter-spacing: 2px;
+  }
+  .nickname-input:focus {
+    border-color: var(--orange);
+    box-shadow: inset 2px 2px 0 rgba(0,0,0,.06), 0 0 0 3px rgba(255,107,53,.15);
+  }
+  .nickname-input::placeholder { color: #ccc; font-size: 16px; letter-spacing: 1px; }
+
+  .char-count { font-size: 12px; color: #bbb; align-self: flex-end; margin-top: -10px; }
+
+  /* ── share card ── */
+  .share-card {
+    background: var(--brown);
+    border: 3px solid var(--brown);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 6px 6px 0 var(--orange);
+    width: 100%;
+    text-align: center;
+    color: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+  .share-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(255,255,255,.03) 8px, rgba(255,255,255,.03) 9px);
+  }
+  .share-card-inner { position: relative; z-index: 1; }
+  .share-name {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: clamp(20px, 5vw, 28px);
+    color: var(--yellow);
+    margin-bottom: 6px;
+    word-break: break-all;
+  }
+  .share-verdict {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #e0d5c8;
+    margin-top: 10px;
+  }
+  .share-pct-big {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: clamp(48px, 12vw, 72px);
+    color: var(--orange);
+    line-height: 1;
+    margin: 10px 0 4px;
+    text-shadow: 3px 3px 0 rgba(0,0,0,.2);
+  }
+  .share-tag {
+    display: inline-block;
+    background: var(--orange);
+    color: white;
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 8px;
+    letter-spacing: 1px;
+  }
+
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; width: 100%; }
+
+  .btn-share {
+    background: var(--orange);
+    color: white;
+    border: 3px solid var(--brown);
+    border-radius: 50px;
+    padding: 13px 32px;
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--brown);
+    transition: all .15s;
+    letter-spacing: 1px;
+  }
+  .btn-share:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--brown); }
+
+  /* ── radar card ── */
+  .radar-card {
+    background: white;
+    border: 3px solid var(--brown);
+    border-radius: 20px;
+    padding: 20px 16px 16px;
+    box-shadow: 5px 5px 0 var(--brown);
+    width: 100%;
+  }
+  .radar-title {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 16px;
+    color: var(--brown);
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .radar-subtitle { font-size: 12px; color: #aaa; text-align: center; margin-bottom: 12px; }
+  #radarCanvas { display: block; margin: 0 auto; max-width: 100%; }
+
+  .dim-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .dim-row { display: flex; align-items: center; gap: 10px; }
+  .dim-label { font-size: 13px; font-weight: 700; color: var(--brown); width: 70px; flex-shrink: 0; white-space: nowrap; }
+  .dim-bar-wrap { flex: 1; height: 14px; background: #ede5d8; border-radius: 20px; border: 2px solid var(--brown); overflow: hidden; }
+  .dim-bar-fill { height: 100%; border-radius: 20px; width: 0%; transition: width 1s cubic-bezier(.4,0,.2,1); }
+  .dim-pct { font-size: 12px; font-weight: 900; color: var(--brown); width: 34px; text-align: right; flex-shrink: 0; }
+
+  /* ── screenshot share card (hidden off-screen, captured by html2canvas) ── */
+  #screenshotCard {
+    position: fixed;
+    left: -9999px; top: 0;
+    width: 375px;
+    background: #FFF8EE;
+    padding: 32px 24px 40px;
+    font-family: 'Noto Sans TC', sans-serif;
+    box-sizing: border-box;
+  }
+  .sc-header {
+    font-family: 'Dela Gothic One', cursive;
+    font-size: 15px;
+    color: #3D2B1F;
+    text-align: center;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    opacity: .6;
+  }
+  .sc-main {
+    background: #3D2B1F;
+    border-radius: 24px;
+    padding: 28px 20px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .sc-main::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(255,255,255,.03) 8px,rgba(255,255,255,.03) 9px);
+  }
+  .sc-name {
+    font-family: 'Dela Gothic One', cursive;
+    font-size: 22px;
+    color: #FFD166;
+    margin-bottom: 4px;
+    position: relative;
+  }
+  .sc-pct {
+    font-family: 'Dela Gothic One', cursive;
+    font-size: 72px;
+    color: #FF6B35;
+    line-height: 1;
+    text-shadow: 3px 3px 0 rgba(0,0,0,.25);
+    position: relative;
+  }
+  .sc-unit { font-size: 14px; color: #aaa; margin-bottom: 10px; position: relative; }
+  .sc-tag {
+    display: inline-block;
+    background: #FF6B35;
+    color: white;
+    border-radius: 20px;
+    padding: 5px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .sc-cat { margin: 10px 0 6px; position: relative; }
+  .sc-desc {
+    font-size: 13px;
+    color: #d4c5b0;
+    line-height: 1.7;
+    margin-top: 10px;
+    position: relative;
+    text-align: left;
+  }
+  .sc-footer {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+    color: #888;
+    letter-spacing: 1px;
+  }
+  .sc-footer strong { color: #FF6B35; }
+
+  /* ── share btn LINE green ── */
+  .btn-line {
+    background: #06C755;
+    color: white;
+    border: 3px solid #3D2B1F;
+    border-radius: 50px;
+    padding: 14px 32px;
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 17px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #3D2B1F;
+    transition: all .15s;
+    letter-spacing: 1px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-line:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 #3D2B1F; }
+
+  /* ── capture loading overlay ── */
+  #captureOverlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(61,43,31,.7);
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 16px;
+  }
+  #captureOverlay.show { display: flex; }
+  .capture-spinner {
+    width: 48px; height: 48px;
+    border: 5px solid rgba(255,255,255,.2);
+    border-top-color: #FFD166;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .capture-msg { color: #FFD166; font-family: 'Dela Gothic One', sans-serif; font-size: 16px; }
+
+  /* ── music toggle ── */
+  .music-btn {
+    position: fixed; top: 16px; right: 16px; z-index: 999;
+    background: var(--brown);
+    border: none; border-radius: 50%;
+    width: 44px; height: 44px;
+    cursor: pointer; font-size: 20px;
+    box-shadow: 3px 3px 0 var(--orange);
+    transition: all .15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .music-btn:hover { transform: scale(1.1); }
+
+  /* ── confetti ── */
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+  .dot {
+    position: absolute;
+    border-radius: 50%;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+<!-- Background doodles -->
+<div class="bg-doodle">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <!-- office doodles -->
+    <g opacity=".07" fill="none" stroke="#3D2B1F" stroke-width="3">
+      <!-- coffee cups scattered -->
+      <g transform="translate(80,60)"><rect x="0" y="8" width="28" height="24" rx="3"/><line x1="28" y1="16" x2="36" y2="16"/><line x1="36" y1="16" x2="36" y2="22"/><line x1="36" y1="22" x2="28" y2="22"/><line x1="4" y1="8" x2="24" y2="8"/><path d="M6,4 Q14,0 22,4"/></g>
+      <g transform="translate(1300,120)"><rect x="0" y="8" width="28" height="24" rx="3"/><line x1="28" y1="16" x2="36" y2="16"/><line x1="36" y1="16" x2="36" y2="22"/><line x1="36" y1="22" x2="28" y2="22"/></g>
+      <!-- computers -->
+      <g transform="translate(1200,700)"><rect x="0" y="0" width="60" height="42" rx="4"/><rect x="20" y="42" width="20" height="8"/><rect x="10" y="50" width="40" height="4" rx="2"/></g>
+      <g transform="translate(50,750)"><rect x="0" y="0" width="60" height="42" rx="4"/><rect x="20" y="42" width="20" height="8"/><rect x="10" y="50" width="40" height="4" rx="2"/></g>
+      <!-- calendar -->
+      <g transform="translate(1350,400)"><rect x="0" y="10" width="50" height="44" rx="4"/><line x1="0" y1="22" x2="50" y2="22"/><line x1="14" y1="0" x2="14" y2="20"/><line x1="36" y1="0" x2="36" y2="20"/></g>
+      <!-- clock -->
+      <g transform="translate(100,400)"><circle cx="28" cy="28" r="26"/><line x1="28" y1="28" x2="28" y2="10"/><line x1="28" y1="28" x2="40" y2="32"/></g>
+      <!-- paper airplane -->
+      <g transform="translate(700,50)"><path d="M0,20 L60,0 L40,40 Z"/><line x1="0" y1="20" x2="40" y2="40"/><line x1="40" y1="40" x2="30" y2="60"/></g>
+      <!-- zigzag chart -->
+      <g transform="translate(650,820)"><polyline points="0,30 20,10 40,25 60,5 80,20 100,0"/><line x1="0" y1="40" x2="100" y2="40"/><line x1="0" y1="0" x2="0" y2="40"/></g>
+      <!-- stars -->
+      <text x="180" y="820" font-size="40" fill="#3D2B1F">★</text>
+      <text x="1350" y="200" font-size="30" fill="#3D2B1F">★</text>
+      <text x="1100" y="850" font-size="24" fill="#3D2B1F">✦</text>
+      <text x="340" y="100" font-size="28" fill="#3D2B1F">✦</text>
+    </g>
+  </svg>
+</div>
+
+<!-- Music toggle -->
+<button class="music-btn" id="musicBtn" title="切換音樂">🎵</button>
+
+<!-- Confetti container -->
+<div class="confetti" id="confetti"></div>
+
+<!-- ═══════════════ START SCREEN ═══════════════ -->
+<div class="screen active" id="start">
+  <div class="title-badge">
+    上班族<br>厭世指數測驗
+    <small>你還撐得住嗎？</small>
+  </div>
+
+  <div class="hero-illo">
+    <svg viewBox="0 0 280 260" xmlns="http://www.w3.org/2000/svg">
+      <!-- desk -->
+      <rect x="20" y="200" width="240" height="14" rx="4" fill="#3D2B1F"/>
+      <rect x="30" y="214" width="12" height="40" rx="3" fill="#5a3e2b"/>
+      <rect x="238" y="214" width="12" height="40" rx="3" fill="#5a3e2b"/>
+      <!-- monitor -->
+      <rect x="90" y="110" width="100" height="70" rx="6" fill="#3D2B1F"/>
+      <rect x="96" y="116" width="88" height="58" rx="4" fill="#1a1a2e"/>
+      <rect x="130" y="180" width="20" height="12" rx="2" fill="#3D2B1F"/>
+      <rect x="118" y="192" width="44" height="6" rx="3" fill="#3D2B1F"/>
+      <!-- screen content: sad face -->
+      <text x="140" y="158" text-anchor="middle" font-size="26">😩</text>
+      <!-- coffee cup -->
+      <rect x="52" y="175" width="26" height="22" rx="3" fill="#FF6B35"/>
+      <path d="M78,182 Q86,182 86,189 Q86,196 78,196" fill="none" stroke="#FF6B35" stroke-width="3"/>
+      <path d="M56,175 Q65,168 74,175" fill="none" stroke="#3D2B1F" stroke-width="2"/>
+      <!-- steam -->
+      <path d="M60,170 Q63,163 60,156" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
+      <path d="M68,168 Q71,161 68,154" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
+      <!-- character sitting -->
+      <circle cx="140" cy="80" r="28" fill="#FFDBA4"/>
+      <!-- tired eyes -->
+      <line x1="128" y1="76" x2="133" y2="80" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+      <line x1="133" y1="76" x2="128" y2="80" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+      <line x1="147" y1="76" x2="152" y2="80" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+      <line x1="152" y1="76" x2="147" y2="80" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+      <!-- sad mouth -->
+      <path d="M130,92 Q140,87 150,92" fill="none" stroke="#3D2B1F" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- sweat drop -->
+      <ellipse cx="162" cy="70" rx="5" ry="7" fill="#118AB2" opacity=".7"/>
+      <!-- hair -->
+      <path d="M112,72 Q118,48 140,48 Q162,48 168,72" fill="#3D2B1F"/>
+      <!-- body -->
+      <rect x="115" y="108" width="50" height="35" rx="8" fill="#EF476F"/>
+      <!-- arms on desk (tired slump) -->
+      <rect x="85" y="185" width="40" height="14" rx="7" fill="#FFDBA4"/>
+      <rect x="155" y="185" width="40" height="14" rx="7" fill="#FFDBA4"/>
+      <!-- zzz -->
+      <text x="172" y="60" font-size="14" fill="#3D2B1F" font-weight="bold" opacity=".6">z</text>
+      <text x="182" y="50" font-size="17" fill="#3D2B1F" font-weight="bold" opacity=".5">z</text>
+      <text x="194" y="38" font-size="20" fill="#3D2B1F" font-weight="bold" opacity=".4">z</text>
+      <!-- stars around head -->
+      <text x="94" y="58" font-size="14" fill="#FFD166">★</text>
+      <text x="174" y="88" font-size="12" fill="#FFD166">✦</text>
+    </svg>
+  </div>
+
+  <div class="desc-card">
+    🧪 本測驗共 <strong>15 題</strong>，每題 4 個選項，地獄梗慎入<br>
+    💼 測驗你目前的<strong>職場厭世指數</strong><br>
+    🎯 完成後解鎖你的<strong>上班族人格</strong> + 專屬建議<br>
+    ⏱️ 約需 5 分鐘，請誠實作答 😅
+  </div>
+
+  <button class="btn-start" onclick="showScreen('nickname')">開始測驗 →</button>
+</div>
+
+<!-- ═══════════════ NICKNAME SCREEN ═══════════════ -->
+<div class="screen" id="nickname">
+  <div class="title-badge" style="font-size:clamp(22px,5vw,36px); padding:14px 28px;">
+    先告訴我你是誰 👀
+    <small>輸入你的打工仔暱稱</small>
+  </div>
+
+  <div class="nickname-box">
+    <div class="nickname-title">你叫什麼名字？<br>（或你的代號、花名都行）</div>
+    <div class="nickname-sub">測驗結束後會用你的名字<br>幫你出具「職場厭世診斷書」📋</div>
+    <input
+      class="nickname-input"
+      id="nicknameInput"
+      type="text"
+      maxlength="10"
+      placeholder="例：社畜小王子"
+      oninput="updateCharCount()"
+      onkeydown="if(event.key==='Enter')submitNickname()"
+      autocomplete="off"
+    />
+    <div class="char-count" id="charCount">0 / 10</div>
+    <button class="btn-start" onclick="submitNickname()">確認，開始受測 💀</button>
+  </div>
+</div>
+
+<!-- ═══════════════ QUIZ SCREEN ═══════════════ -->
+<div class="screen" id="quiz">
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span id="qNum">第 1 題 / 共 15 題</span>
+      <span id="qScore">繼續加油！</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="q-emoji" id="qEmoji">☕</div>
+  <div class="q-card" id="qText"></div>
+  <div class="options" id="options"></div>
+</div>
+
+<!-- ═══════════════ RESULT SCREEN ═══════════════ -->
+<div class="screen" id="result">
+  <div class="result-header" id="resultHeader"></div>
+
+  <!-- Share card -->
+  <div class="share-card" id="shareCard">
+    <div class="share-card-inner">
+      <div style="font-size:40px; margin-bottom:8px;" id="shareIllo"></div>
+      <div class="share-name" id="shareName"></div>
+      <div class="share-pct-big" id="sharePct"></div>
+      <div style="font-size:13px; color:#aaa; margin-bottom:6px;">厭世指數</div>
+      <div class="share-tag" id="shareTag"></div>
+      <div class="share-verdict" id="shareVerdict"></div>
+    </div>
+  </div>
+
+  <div class="burnout-meter">
+    <div class="meter-label" id="meterLabel">厭世指數 🔥</div>
+    <div class="meter-bar">
+      <div class="meter-fill" id="meterFill" style="width:0%">
+        <span class="meter-pct" id="meterPct"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="radar-card">
+    <div class="radar-title">📡 五維厭世雷達圖</div>
+    <div class="radar-subtitle">越往外代表該指標越高，滿分 100%</div>
+    <canvas id="radarCanvas" width="320" height="320"></canvas>
+    <div class="dim-bars" id="dimBars"></div>
+  </div>
+
+  <div class="persona-card">
+    <div class="persona-illo" id="personaIllo"></div>
+    <div class="persona-type" id="personaType"></div>
+    <div class="persona-subtitle" id="personaSubtitle"></div>
+    <div class="persona-desc" id="personaDesc"></div>
+  </div>
+
+  <div class="advice-card">
+    <div class="advice-title" id="adviceTitle">💡 給你的專屬建議</div>
+    <ul class="advice-list" id="adviceList"></ul>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-line" onclick="shareToLine()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+      分享到 LINE
+    </button>
+    <button class="btn-share" onclick="copyResult()">📋 複製文字</button>
+    <button class="btn-retry" onclick="restart()">🔄 再測一次</button>
+  </div>
+</div>
+
+<!-- ── Capture loading overlay ── -->
+<div id="captureOverlay">
+  <div class="capture-spinner"></div>
+  <div class="capture-msg">正在產生診斷書截圖…</div>
+</div>
+
+<!-- ── Hidden screenshot card (rendered by html2canvas) ── -->
+<div id="screenshotCard">
+  <div class="sc-header">上班族厭世指數測驗</div>
+  <div class="sc-main">
+    <div class="sc-name" id="scName"></div>
+    <div class="sc-pct" id="scPct"></div>
+    <div class="sc-unit">厭世指數</div>
+    <div class="sc-tag" id="scTag"></div>
+    <div class="sc-cat" id="scCat"></div>
+    <div class="sc-desc" id="scDesc"></div>
+  </div>
+  <div class="sc-footer">你也來測測看，你是哪種打工仔？<br><strong>上班族厭世指數測驗</strong></div>
+</div>
+
+<audio id="bgm" loop>
+  <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=" type="audio/wav">
+</audio>
+
+<script>
+// ── Dimensions: 0=身心耗損 1=工作動力 2=人際厭倦 3=薪資怨念 4=逃跑意願
+const dimNames  = ["身心耗損","工作動力","人際厭倦","薪資怨念","逃跑意願"];
+const dimEmoji  = ["😵","💔","🙄","💸","✈️"];
+const dimColors = ["#EF476F","#FF6B35","#FFD166","#06D6A0","#118AB2"];
+
+const questions = [
+  { emoji:"⏰", dim:0, text:"週一早上鬧鐘響，你的第一個念頭是？",
+    opts:[{text:"新的一週！我要征服世界！",score:0},{text:"再五分鐘，我發誓只要五分鐘",score:1},{text:"如果我現在骨折，是不是就不用上班了",score:2},{text:"已開始計算距離退休還有幾天（幾萬天）",score:3}]},
+  { emoji:"📧", dim:1, text:"打開信箱看到 87 封未讀郵件，你：",
+    opts:[{text:"立刻逐封處理，我是效率機器人",score:0},{text:"先看主旨，挑重要的回",score:1},{text:"全選→標記已讀，眼不見為淨",score:2},{text:"直接關掉，讓它們自生自滅",score:3}]},
+  { emoji:"🙋", dim:2, text:"主管問「有沒有人自願負責這個新專案？」，你：",
+    opts:[{text:"秒舉手！機會難得！",score:0},{text:"假裝在滑手機沒看到",score:1},{text:"突然對天花板產生濃厚興趣",score:2},{text:"開始祈禱被點到的是坐你旁邊的同事",score:3}]},
+  { emoji:"☕", dim:0, text:"今天是你上班第幾杯咖啡？",
+    opts:[{text:"一杯，我靠意志力不靠咖啡因",score:0},{text:"兩杯，正常操作",score:1},{text:"第三杯了還是想睡，我懷疑我在喝假咖啡",score:2},{text:"我已經麻了，咖啡對我沒有作用只剩安慰劑效應",score:3}]},
+  { emoji:"💸", dim:3, text:"發薪日到了！你的心情是？",
+    opts:[{text:"開心！努力值得被回報！",score:0},{text:"還好，夠用就好",score:1},{text:"扣掉房租餐費，剩下的只夠繼續上班",score:2},{text:"這點錢根本是在侮辱我的靈魂出賣價格",score:3}]},
+  { emoji:"🎉", dim:2, text:"公司宣布要辦「員工旅遊」，你：",
+    opts:[{text:"超期待！感情交流好機會！",score:0},{text:"去啦，免費就好",score:1},{text:"強制快樂，這是最可怕的加班",score:2},{text:"請假說有事，寧願一個人在家對著牆壁",score:3}]},
+  { emoji:"📞", dim:4, text:"下班前五分鐘，主管打來說「有個急件」，你：",
+    opts:[{text:"沒問題，工作第一！",score:0},{text:"嘆口氣，但還是做了",score:1},{text:"在心裡把他罵到他媽認不出來，表面笑說好",score:2},{text:"已幻想多種逃跑路線，但最終還是接了",score:3}]},
+  { emoji:"🖥️", dim:1, text:"公司電腦突然當機，你的第一反應是？",
+    opts:[{text:"冷靜重開機，找IT報告",score:0},{text:"嘆氣，等它自己好",score:1},{text:"內心竊喜：「太好了，我終於有理由不能工作了」",score:2},{text:"對它說謝謝，今天是你最懂我的夥伴",score:3}]},
+  { emoji:"🍱", dim:0, text:"午餐時間，你在做什麼？",
+    opts:[{text:"認真吃飯，補充體力再出發",score:0},{text:"邊吃邊滑手機放鬆一下",score:1},{text:"趴著睡，吃什麼無所謂活著就好",score:2},{text:"呆坐著思考「我的人生到底在幹嘛」",score:3}]},
+  { emoji:"📊", dim:3, text:"主管說：「我們來聊聊你的年度績效。」你的內心戲是？",
+    opts:[{text:"期待！我今年表現超好的！",score:0},{text:"有點緊張，應該還可以吧",score:1},{text:"績效好又怎樣，加薪幅度照樣讓人想哭",score:2},{text:"評分我請便，我只想知道什麼時候可以走",score:3}]},
+  { emoji:"🌧️", dim:4, text:"下雨天，你心裡想的是？",
+    opts:[{text:"哇，今天氣氛好適合衝業績！",score:0},{text:"帶傘就好，沒差",score:1},{text:"如果颱風來了，是不是就能放假……",score:2},{text:"颱風假是上班族最後的救贖，我崇拜颱風",score:3}]},
+  { emoji:"🤡", dim:2, text:"同事又在開會時說「這個沒有最好，只有更好」，你：",
+    opts:[{text:"對對對，我們一起更好！",score:0},{text:"微笑點頭，心裡沒有波瀾",score:1},{text:"在筆記本上寫下「我要辭職」再劃掉再寫",score:2},{text:"靈魂已飄至另一個宇宙，肉身還在椅子上",score:3}]},
+  { emoji:"🏖️", dim:1, text:"你最近一次「真正放鬆」是什麼時候？",
+    opts:[{text:"上週末，我很會平衡生活",score:0},{text:"上個月假期，雖然有偷看一下email",score:1},{text:"說不上來，每次放假都在想工作",score:2},{text:"我已不記得放鬆是什麼感覺，那是一種神話",score:3}]},
+  { emoji:"🌙", dim:0, text:"睡前你在想什麼？",
+    opts:[{text:"整理今日收穫，計畫明天行程",score:0},{text:"那封email有沒有回？算了明天再說",score:1},{text:"在床上把明天可能發生的職場悲劇預演三遍",score:2},{text:"認真計算如果中樂透我可以在幾分幾秒後遞辭呈",score:3}]},
+  { emoji:"🔥", dim:4, text:"最後一題！如果可以，你最想對這份工作做什麼？",
+    opts:[{text:"繼續愛它！工作讓我發光！",score:0},{text:"偶爾換個環境透透氣就好",score:1},{text:"正在悄悄更新履歷中……",score:2},{text:"打包個人物品＋說再見＋頭也不回地走（夢中已演練百次）",score:3}]},
+];
+
+// ── Cat SVG Illustrations ──────────────────────────────
+const catSVGs = {
+
+  // Cat 0: Happy energetic cat — necktie, sparkling eyes, fist pump
+  happy: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+    <!-- glow -->
+    <circle cx="80" cy="85" r="58" fill="#06D6A0" opacity=".12"/>
+    <!-- ears -->
+    <polygon points="38,52 28,22 58,42" fill="#FFDBA4"/>
+    <polygon points="122,52 132,22 102,42" fill="#FFDBA4"/>
+    <polygon points="42,50 34,30 56,44" fill="#EF8C8C"/>
+    <polygon points="118,50 126,30 104,44" fill="#EF8C8C"/>
+    <!-- head -->
+    <ellipse cx="80" cy="80" rx="48" ry="44" fill="#FFDBA4"/>
+    <!-- sparkle eyes -->
+    <circle cx="62" cy="72" r="9" fill="white"/>
+    <circle cx="98" cy="72" r="9" fill="white"/>
+    <circle cx="62" cy="72" r="5.5" fill="#3D2B1F"/>
+    <circle cx="98" cy="72" r="5.5" fill="#3D2B1F"/>
+    <circle cx="64" cy="70" r="2" fill="white"/>
+    <circle cx="100" cy="70" r="2" fill="white"/>
+    <!-- star pupils -->
+    <text x="58" y="75" font-size="7" fill="#FFD166">★</text>
+    <text x="94" y="75" font-size="7" fill="#FFD166">★</text>
+    <!-- big smile -->
+    <path d="M62,92 Q80,108 98,92" fill="none" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+    <path d="M64,93 Q80,106 96,93" fill="#EF8C8C" opacity=".4"/>
+    <!-- cheek blush -->
+    <ellipse cx="52" cy="88" rx="9" ry="6" fill="#EF476F" opacity=".25"/>
+    <ellipse cx="108" cy="88" rx="9" ry="6" fill="#EF476F" opacity=".25"/>
+    <!-- nose -->
+    <ellipse cx="80" cy="84" rx="3.5" ry="2.5" fill="#EF8C8C"/>
+    <!-- whiskers -->
+    <line x1="30" y1="82" x2="62" y2="86" stroke="#3D2B1F" stroke-width="1.5" opacity=".4"/>
+    <line x1="30" y1="88" x2="62" y2="88" stroke="#3D2B1F" stroke-width="1.5" opacity=".4"/>
+    <line x1="130" y1="82" x2="98" y2="86" stroke="#3D2B1F" stroke-width="1.5" opacity=".4"/>
+    <line x1="130" y1="88" x2="98" y2="88" stroke="#3D2B1F" stroke-width="1.5" opacity=".4"/>
+    <!-- body with tie -->
+    <rect x="58" y="118" width="44" height="30" rx="10" fill="#06D6A0"/>
+    <!-- necktie -->
+    <polygon points="80,116 74,128 80,140 86,128" fill="#EF476F"/>
+    <rect x="76" y="113" width="8" height="6" rx="2" fill="#c0273f"/>
+    <!-- fist pump arm -->
+    <ellipse cx="38" cy="118" rx="10" ry="14" rx="8" fill="#FFDBA4" transform="rotate(-30,38,118)"/>
+    <ellipse cx="38" cy="104" rx="8" ry="6" fill="#FFDBA4"/>
+    <!-- sparkles -->
+    <text x="108" y="50" font-size="16" fill="#FFD166">✦</text>
+    <text x="22" y="65" font-size="12" fill="#06D6A0">✦</text>
+    <text x="118" y="110" font-size="10" fill="#FFD166">★</text>
+  </svg>`,
+
+  // Cat 1: Chill buddha cat — coffee cup, half-lid eyes, sitting zen
+  chill: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+    <circle cx="80" cy="85" r="58" fill="#FFD166" opacity=".12"/>
+    <!-- ears -->
+    <polygon points="38,52 28,22 58,42" fill="#FFDBA4"/>
+    <polygon points="122,52 132,22 102,42" fill="#FFDBA4"/>
+    <polygon points="42,50 34,30 56,44" fill="#EF8C8C"/>
+    <polygon points="118,50 126,30 104,44" fill="#EF8C8C"/>
+    <!-- head -->
+    <ellipse cx="80" cy="80" rx="48" ry="44" fill="#FFDBA4"/>
+    <!-- half-lidded eyes (content/sleepy) -->
+    <path d="M53,70 Q62,65 71,70" fill="#FFDBA4" stroke="#3D2B1F" stroke-width="2.5"/>
+    <path d="M89,70 Q98,65 107,70" fill="#FFDBA4" stroke="#3D2B1F" stroke-width="2.5"/>
+    <path d="M54,72 Q62,78 70,72" fill="#3D2B1F"/>
+    <path d="M90,72 Q98,78 106,72" fill="#3D2B1F"/>
+    <!-- small calm smile -->
+    <path d="M68,92 Q80,100 92,92" fill="none" stroke="#3D2B1F" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- nose -->
+    <ellipse cx="80" cy="85" rx="3" ry="2" fill="#EF8C8C"/>
+    <!-- blush -->
+    <ellipse cx="54" cy="89" rx="9" ry="5.5" fill="#EF476F" opacity=".2"/>
+    <ellipse cx="106" cy="89" rx="9" ry="5.5" fill="#EF476F" opacity=".2"/>
+    <!-- whiskers -->
+    <line x1="30" y1="83" x2="62" y2="86" stroke="#3D2B1F" stroke-width="1.5" opacity=".35"/>
+    <line x1="30" y1="89" x2="62" y2="89" stroke="#3D2B1F" stroke-width="1.5" opacity=".35"/>
+    <line x1="130" y1="83" x2="98" y2="86" stroke="#3D2B1F" stroke-width="1.5" opacity=".35"/>
+    <line x1="130" y1="89" x2="98" y2="89" stroke="#3D2B1F" stroke-width="1.5" opacity=".35"/>
+    <!-- body sitting plump -->
+    <ellipse cx="80" cy="135" rx="30" ry="20" fill="#FFD166"/>
+    <!-- arms folded zen -->
+    <ellipse cx="52" cy="128" rx="14" ry="9" fill="#FFDBA4" transform="rotate(20,52,128)"/>
+    <ellipse cx="108" cy="128" rx="14" ry="9" fill="#FFDBA4" transform="rotate(-20,108,128)"/>
+    <!-- coffee cup in lap -->
+    <rect x="68" y="130" width="24" height="18" rx="4" fill="#FF6B35"/>
+    <path d="M92,136 Q100,136 100,142 Q100,148 92,148" fill="none" stroke="#FF6B35" stroke-width="3"/>
+    <path d="M71,130 Q80,125 89,130" fill="none" stroke="#3D2B1F" stroke-width="1.5"/>
+    <!-- steam -->
+    <path d="M74,128 Q76,122 74,116" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M80,126 Q82,120 80,114" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- small zzz -->
+    <text x="105" y="72" font-size="11" fill="#3D2B1F" opacity=".4" font-weight="bold">z</text>
+    <text x="112" y="64" font-size="13" fill="#3D2B1F" opacity=".3" font-weight="bold">z</text>
+  </svg>`,
+
+  // Cat 2: Tired zombie cat — bags under eyes, slouching, coffee IV drip
+  tired: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+    <circle cx="80" cy="85" r="58" fill="#FF6B35" opacity=".1"/>
+    <!-- ears (droopy) -->
+    <polygon points="36,56 24,28 54,46" fill="#FFDBA4"/>
+    <polygon points="124,56 136,28 106,46" fill="#FFDBA4"/>
+    <polygon points="40,54 30,34 52,48" fill="#EF8C8C"/>
+    <polygon points="120,54 130,34 108,48" fill="#EF8C8C"/>
+    <!-- ear droop overlay -->
+    <polygon points="36,56 24,44 40,54" fill="#e8c894"/>
+    <polygon points="124,56 136,44 120,54" fill="#e8c894"/>
+    <!-- head -->
+    <ellipse cx="80" cy="82" rx="48" ry="44" fill="#FFDBA4"/>
+    <!-- dead X eyes -->
+    <line x1="55" y1="68" x2="67" y2="80" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="67" y1="68" x2="55" y2="80" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="93" y1="68" x2="105" y2="80" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="105" y1="68" x2="93" y2="80" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+    <!-- eye bags -->
+    <path d="M52,80 Q61,86 70,80" fill="none" stroke="#c9a882" stroke-width="2"/>
+    <path d="M90,80 Q99,86 108,80" fill="none" stroke="#c9a882" stroke-width="2"/>
+    <!-- wavy mouth (zombie) -->
+    <path d="M62,96 Q68,90 75,96 Q82,102 90,96 Q97,90 100,96" fill="none" stroke="#3D2B1F" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- nose -->
+    <ellipse cx="80" cy="88" rx="3" ry="2" fill="#EF8C8C"/>
+    <!-- sweat drop -->
+    <ellipse cx="112" cy="68" rx="5" ry="7" fill="#118AB2" opacity=".6"/>
+    <!-- whiskers -->
+    <line x1="28" y1="85" x2="60" y2="88" stroke="#3D2B1F" stroke-width="1.5" opacity=".3"/>
+    <line x1="28" y1="91" x2="60" y2="91" stroke="#3D2B1F" stroke-width="1.5" opacity=".3"/>
+    <line x1="132" y1="85" x2="100" y2="88" stroke="#3D2B1F" stroke-width="1.5" opacity=".3"/>
+    <line x1="132" y1="91" x2="100" y2="91" stroke="#3D2B1F" stroke-width="1.5" opacity=".3"/>
+    <!-- body slouching -->
+    <rect x="56" y="120" width="48" height="28" rx="10" fill="#FF6B35" opacity=".8"/>
+    <!-- arms limp down -->
+    <rect x="32" y="122" width="26" height="10" rx="5" fill="#FFDBA4" transform="rotate(20,32,122)"/>
+    <rect x="102" y="122" width="26" height="10" rx="5" fill="#FFDBA4" transform="rotate(-20,128,122)"/>
+    <!-- IV drip bag (coffee) -->
+    <rect x="110" y="42" width="18" height="24" rx="4" fill="#FF6B35"/>
+    <text x="113" y="58" font-size="9" fill="white" font-weight="bold">☕</text>
+    <line x1="119" y1="66" x2="119" y2="82" stroke="#888" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <line x1="116" y1="82" x2="122" y2="82" stroke="#888" stroke-width="2"/>
+    <!-- zzz big -->
+    <text x="20" y="58" font-size="14" fill="#3D2B1F" font-weight="bold" opacity=".5">z</text>
+    <text x="12" y="44" font-size="17" fill="#3D2B1F" font-weight="bold" opacity=".4">z</text>
+    <text x="4" y="30" font-size="20" fill="#3D2B1F" font-weight="bold" opacity=".3">z</text>
+  </svg>`,
+
+  // Cat 3: Burnout cat — smoke coming from head, wide scared eyes, fur standing up
+  burnout: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+    <circle cx="80" cy="85" r="58" fill="#EF476F" opacity=".1"/>
+    <!-- spiky fur aura (stress) -->
+    <polygon points="80,14 83,28 86,14 84,28 88,15 85,29 90,17" fill="#FFDBA4" opacity=".7"/>
+    <polygon points="80,14 77,28 74,14 76,28 72,15 75,29 70,17" fill="#FFDBA4" opacity=".7"/>
+    <!-- ears (erect / scared) -->
+    <polygon points="36,52 22,16 58,40" fill="#FFDBA4"/>
+    <polygon points="124,52 138,16 102,40" fill="#FFDBA4"/>
+    <polygon points="40,50 28,22 56,42" fill="#EF8C8C"/>
+    <polygon points="120,50 132,22 104,42" fill="#EF8C8C"/>
+    <!-- head -->
+    <ellipse cx="80" cy="80" rx="48" ry="44" fill="#FFDBA4"/>
+    <!-- wide scared spiral eyes -->
+    <circle cx="62" cy="72" r="11" fill="white"/>
+    <circle cx="98" cy="72" r="11" fill="white"/>
+    <!-- spiral pupils -->
+    <path d="M62,72 m8,0 a8,8 0 1,0 -0.1,0" fill="none" stroke="#3D2B1F" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M98,72 m8,0 a8,8 0 1,0 -0.1,0" fill="none" stroke="#3D2B1F" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="62" cy="72" r="3" fill="#3D2B1F"/>
+    <circle cx="98" cy="72" r="3" fill="#3D2B1F"/>
+    <circle cx="64" cy="70" r="1.5" fill="white"/>
+    <circle cx="100" cy="70" r="1.5" fill="white"/>
+    <!-- open worried mouth -->
+    <ellipse cx="80" cy="95" rx="10" ry="7" fill="#3D2B1F"/>
+    <ellipse cx="80" cy="96" rx="8" ry="5" fill="#c0273f"/>
+    <!-- nose -->
+    <ellipse cx="80" cy="86" rx="3.5" ry="2.5" fill="#EF8C8C"/>
+    <!-- blush (panic red) -->
+    <ellipse cx="50" cy="88" rx="10" ry="6" fill="#EF476F" opacity=".3"/>
+    <ellipse cx="110" cy="88" rx="10" ry="6" fill="#EF476F" opacity=".3"/>
+    <!-- whiskers -->
+    <line x1="26" y1="84" x2="60" y2="87" stroke="#3D2B1F" stroke-width="1.5" opacity=".35"/>
+    <line x1="26" y1="90" x2="60" y2="90" stroke="#3D2B1F" stroke-width="1.5" opacity=".35"/>
+    <line x1="134" y1="84" x2="100" y2="87" stroke="#3D2B1F" stroke-width="1.5" opacity=".35"/>
+    <line x1="134" y1="90" x2="100" y2="90" stroke="#3D2B1F" stroke-width="1.5" opacity=".35"/>
+    <!-- body trembling -->
+    <rect x="56" y="118" width="48" height="28" rx="10" fill="#EF476F" opacity=".75"/>
+    <!-- smoke from head -->
+    <path d="M65,32 Q60,22 66,14 Q70,8 64,2" fill="none" stroke="#999" stroke-width="3" stroke-linecap="round"/>
+    <path d="M80,28 Q76,18 82,10 Q86,4 80,-2" fill="none" stroke="#aaa" stroke-width="3" stroke-linecap="round"/>
+    <path d="M95,32 Q100,22 94,14 Q90,8 96,2" fill="none" stroke="#999" stroke-width="3" stroke-linecap="round"/>
+    <!-- exclamation -->
+    <text x="128" y="58" font-size="22" fill="#EF476F" font-weight="bold">!</text>
+    <text x="16" y="58" font-size="22" fill="#EF476F" font-weight="bold">!</text>
+  </svg>`,
+
+  // Cat 5: Ghost zombie skeleton cat — hollow eyes, crown of thorns, resign letter
+  zombie: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+    <!-- ghost aura -->
+    <ellipse cx="80" cy="90" rx="60" ry="58" fill="#3D2B1F" opacity=".08"/>
+    <!-- bone crown -->
+    <rect x="56" y="22" width="48" height="8" rx="4" fill="#d4c5b0"/>
+    <rect x="56" y="14" width="8" height="12" rx="4" fill="#d4c5b0"/>
+    <rect x="76" y="12" width="8" height="14" rx="4" fill="#d4c5b0"/>
+    <rect x="96" y="14" width="8" height="12" rx="4" fill="#d4c5b0"/>
+    <!-- ears (floppy dead) -->
+    <polygon points="36,58 20,32 52,46" fill="#e8d4b8"/>
+    <polygon points="124,58 140,32 108,46" fill="#e8d4b8"/>
+    <polygon points="40,56 26,38 50,48" fill="#d4b8a8"/>
+    <polygon points="120,56 134,38 110,48" fill="#d4b8a8"/>
+    <!-- head (slightly grey) -->
+    <ellipse cx="80" cy="84" rx="48" ry="44" fill="#e8d4b8"/>
+    <!-- hollow skull eyes -->
+    <ellipse cx="62" cy="74" rx="12" ry="10" fill="#3D2B1F"/>
+    <ellipse cx="98" cy="74" rx="12" ry="10" fill="#3D2B1F"/>
+    <!-- tiny white dot souls -->
+    <circle cx="62" cy="74" r="3" fill="white" opacity=".7"/>
+    <circle cx="98" cy="74" r="3" fill="white" opacity=".7"/>
+    <!-- stitched mouth -->
+    <line x1="62" y1="96" x2="98" y2="96" stroke="#3D2B1F" stroke-width="2.5"/>
+    <line x1="68" y1="92" x2="68" y2="100" stroke="#3D2B1F" stroke-width="2"/>
+    <line x1="76" y1="93" x2="76" y2="99" stroke="#3D2B1F" stroke-width="2"/>
+    <line x1="84" y1="93" x2="84" y2="99" stroke="#3D2B1F" stroke-width="2"/>
+    <line x1="92" y1="92" x2="92" y2="100" stroke="#3D2B1F" stroke-width="2"/>
+    <!-- nose bone -->
+    <path d="M77,88 L80,82 L83,88" fill="none" stroke="#3D2B1F" stroke-width="2"/>
+    <!-- cracks on forehead -->
+    <path d="M72,54 L68,62 L72,68" fill="none" stroke="#3D2B1F" stroke-width="1.5" opacity=".4"/>
+    <path d="M90,52 L94,62" fill="none" stroke="#3D2B1F" stroke-width="1.5" opacity=".4"/>
+    <!-- whiskers -->
+    <line x1="24" y1="86" x2="58" y2="89" stroke="#3D2B1F" stroke-width="1.5" opacity=".25"/>
+    <line x1="24" y1="92" x2="58" y2="92" stroke="#3D2B1F" stroke-width="1.5" opacity=".25"/>
+    <line x1="136" y1="86" x2="102" y2="89" stroke="#3D2B1F" stroke-width="1.5" opacity=".25"/>
+    <line x1="136" y1="92" x2="102" y2="92" stroke="#3D2B1F" stroke-width="1.5" opacity=".25"/>
+    <!-- grey body -->
+    <rect x="56" y="122" width="48" height="26" rx="10" fill="#8a7060"/>
+    <!-- resign letter in hand -->
+    <rect x="96" y="118" width="26" height="20" rx="3" fill="white" stroke="#3D2B1F" stroke-width="2"/>
+    <line x1="100" y1="124" x2="118" y2="124" stroke="#3D2B1F" stroke-width="1.5"/>
+    <line x1="100" y1="128" x2="118" y2="128" stroke="#3D2B1F" stroke-width="1.5"/>
+    <line x1="100" y1="132" x2="112" y2="132" stroke="#3D2B1F" stroke-width="1.5"/>
+    <text x="100" y="120" font-size="8" fill="#EF476F" font-weight="bold">辭</text>
+    <!-- arm holding paper -->
+    <rect x="86" y="124" width="14" height="8" rx="4" fill="#e8d4b8"/>
+    <!-- floating souls -->
+    <text x="14" y="44" font-size="16" opacity=".3">👻</text>
+    <text x="128" y="40" font-size="14" opacity=".25">💀</text>
+    <!-- X eyes overlay subtle -->
+  </svg>`
+};
+
+// ── Personas ──────────────────────────────────────────
+const personas = [
+  { range:[0,20], color:"#06D6A0", cat:"happy", type:"職場閃耀型｜陽光打工人", subtitle:"🐱 代表角色：永遠精力充沛的元氣貓",
+    desc:"恭喜你！目前對工作仍充滿熱情，是辦公室裡的正能量擔當。你能從工作中找到成就感，壓力對你來說是挑戰而非負擔。同事眼中的你：那個永遠先完成任務的傢伙。",
+    advice:["記得適時休息，熱情需要好好保存","與同事分享正能量，帶動團隊氣氛","設定更高目標挑戰自己，保持成長動力","偶爾也放縱一下，人生不是只有工作 😄"]},
+  { range:[21,40], color:"#FFD166", cat:"chill", type:"穩定佛系型｜老油條新手", subtitle:"🐱 代表角色：抱著咖啡打坐的禪貓",
+    desc:"狀態不錯，有點懶但還在正常範圍。對工作保持一定熱情，但也懂得取捨，不過度燃燒自己。是那種「不爽但還是會做」的成熟型上班族，相當有生存智慧。",
+    advice:["維持這種「不累死自己」的平衡感，很棒！","找幾件工作以外讓你興奮的事，增加生活動力","記錄一件小小的職場成就，提醒自己的價值","試著每天準時下班，保護能量邊界"]},
+  { range:[41,65], color:"#FF6B35", cat:"tired", type:"邊緣撐住型｜職場行屍走肉", subtitle:"🐱 代表角色：掛著咖啡點滴的死眼貓",
+    desc:"已進入厭世中期，對工作的熱情快要燒完了。仍然按時出現在崗位上，但靈魂已在外太空漫遊。最常做的事是：看時鐘、喝咖啡、假裝很忙。請注意，這是需要休息的信號！",
+    advice:["認真規劃一次真正的假期，不帶電腦那種","和信任的朋友聊聊，傾訴是最好的減壓閥","重新審視工作邊界，學會說「不」","探索工作以外的興趣，找到生活重心"]},
+  { range:[66,85], color:"#EF476F", cat:"burnout", type:"高危燃盡型｜職場靈魂出竅者", subtitle:"🐱 代表角色：頭頂冒煙的爆炸貓",
+    desc:"危險！職場電池幾乎耗盡，進入職業倦怠（Burnout）的高風險區間。身體還在位子上，但大腦早已飛去峇里島。請認真對待這個信號——這不是懶，是身心在求救！",
+    advice:["立刻和主管談談工作負荷，別忍著","若可以，申請幾天假徹底充電（不是裝病那種）","考慮尋求心理諮商，正視自己的壓力","列出「還願意做的事」，從這裡找回動力"]},
+  { range:[86,100], color:"#3D2B1F", cat:"zombie", type:"傳說級厭世型｜職場殭屍王", subtitle:"🐱 代表角色：手拿辭呈的骷髏王貓",
+    desc:"已達到厭世的天花板，恭喜晉升「職場殭屍王」！上班動力為零，下班動力為∞。對老闆的話免疫，對KPI無感，對未讀郵件視而不見。不要再撐了，你需要的不是咖啡，是一次全面的人生重啟！",
+    advice:["認真考慮轉職或轉換跑道，不是逃跑是自救","把不滿寫下來，看看有多少是可以解決的","給自己一個期限：3個月後還是這樣，就行動","記住：工作是人生的一部分，不是全部 💪"]},
+];
+
+// ── Game State ────────────────────────────────────────
+let current = 0, total = 0, userName = '';
+let dimScores = [0,0,0,0,0];
+let dimMax    = [0,0,0,0,0];
+
+// ══════════════════════════════════════════════════════
+// ── AUDIO ENGINE ──────────────────────────────────────
+// ══════════════════════════════════════════════════════
+let audioCtx = null;
+let bgmNodes = [];   // active oscillators for BGM
+let musicOn  = true; // default ON
+let bgmStarted = false;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+// ── Cheerful looping BGM (lofi office vibe) ───────────
+// Built from layered oscillators: bass + chords + melody
+const BGM_BPM = 88;
+const BGM_STEP = 60 / BGM_BPM; // seconds per beat
+
+// Chord progression: Cmaj → Fmaj → Am → G  (loop 4 bars)
+const CHORD_PROG = [
+  [261.6, 329.6, 392],   // C maj
+  [349.2, 440, 523.3],   // F maj
+  [220,   261.6, 329.6], // A min
+  [196,   246.9, 329.6], // G maj
+];
+
+// Melody notes (semitone offsets from C4=261.6)
+const MELODY_SEQ = [0,4,7,12, 5,9,12,7, 9,7,4,0, 7,4,2,0];
+const BASE_FREQ  = 261.6;
+function semitone(n){ return BASE_FREQ * Math.pow(2, n/12); }
+
+let bgmScheduler = null;
+let bgmPhase = 0;        // beat index in the loop
+const LOOP_BEATS = 16;
+
+function scheduleBGM() {
+  if (!audioCtx || !musicOn) return;
+  const now = audioCtx.currentTime;
+
+  const beat    = bgmPhase % LOOP_BEATS;
+  const bar     = Math.floor(beat / 4) % 4;
+  const chord   = CHORD_PROG[bar];
+
+  // ── Bass note (root of chord, low octave) ──────────
+  if (beat % 2 === 0) {
+    const bassFreq = chord[0] / 2;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = bassFreq;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.07, now + 0.04);
+    g.gain.linearRampToValueAtTime(0.04, now + BGM_STEP * 0.7);
+    g.gain.linearRampToValueAtTime(0, now + BGM_STEP * 1.1);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + BGM_STEP * 1.2);
+  }
+
+  // ── Chord strum (soft pad) ──────────────────────────
+  if (beat % 4 === 0) {
+    chord.forEach((freq, ci) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq;
+      const delay = ci * 0.03;
+      g.gain.setValueAtTime(0, now + delay);
+      g.gain.linearRampToValueAtTime(0.04, now + delay + 0.08);
+      g.gain.linearRampToValueAtTime(0.025, now + BGM_STEP * 3);
+      g.gain.linearRampToValueAtTime(0, now + BGM_STEP * 4.1);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now + delay); o.stop(now + BGM_STEP * 4.2);
+    });
+  }
+
+  // ── Melody (glockenspiel-ish sine, every 2 beats) ──
+  if (beat % 2 === 0) {
+    const mNote = MELODY_SEQ[beat % MELODY_SEQ.length];
+    const freq  = semitone(mNote + 12); // up one octave
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.09, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now + BGM_STEP * 1.6);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + BGM_STEP * 1.7);
+  }
+
+  // ── Hi-hat click (every beat, subtle) ──────────────
+  {
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.05, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+    const src = audioCtx.createBufferSource();
+    const g   = audioCtx.createGain();
+    const fil = audioCtx.createBiquadFilter();
+    fil.type = 'highpass'; fil.frequency.value = 6000;
+    src.buffer = buf;
+    g.gain.setValueAtTime(0.04, now);
+    g.gain.linearRampToValueAtTime(0, now + 0.04);
+    src.connect(fil); fil.connect(g); g.connect(audioCtx.destination);
+    src.start(now); src.stop(now + 0.06);
+  }
+
+  bgmPhase++;
+}
+
+function startBGM() {
+  if (bgmStarted) return;
+  bgmStarted = true;
+  initAudio();
+  bgmPhase = 0;
+  scheduleBGM(); // fire immediately
+  bgmScheduler = setInterval(() => {
+    if (musicOn) scheduleBGM();
+  }, BGM_STEP * 1000);
+}
+
+function toggleMusic() {
+  initAudio();
+  musicOn = !musicOn;
+  document.getElementById('musicBtn').textContent = musicOn ? '🔇' : '🎵';
+  if (musicOn && !bgmStarted) startBGM();
+}
+
+document.getElementById('musicBtn').onclick = toggleMusic;
+
+// ── Auto-start BGM on first user touch ───────────────
+function onFirstInteraction() {
+  if (!bgmStarted) startBGM();
+  document.removeEventListener('click', onFirstInteraction);
+  document.removeEventListener('touchstart', onFirstInteraction);
+  document.removeEventListener('keydown', onFirstInteraction);
+}
+document.addEventListener('click', onFirstInteraction);
+document.addEventListener('touchstart', onFirstInteraction);
+document.addEventListener('keydown', onFirstInteraction);
+
+// ── Global button SFX delegation ──────────────────────
+document.addEventListener('click', e => {
+  const el = e.target.closest('.btn-start, .btn-retry, .btn-share, .nickname-box button');
+  if (el && audioCtx) sfxClick();
+});
+
+// ── Sound Effects ─────────────────────────────────────
+function sfxClick() {
+  if (!audioCtx) return;
+  // Punchy pop: short sine burst + overtone
+  [[523.3, 0, 0.03, 0.12], [784, 0.01, 0.02, 0.06]].forEach(([f, del, dur, vol]) => {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    const t = audioCtx.currentTime;
+    g.gain.setValueAtTime(0, t + del);
+    g.gain.linearRampToValueAtTime(vol, t + del + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + del + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t + del); o.stop(t + del + dur + 0.01);
+  });
+}
+
+function sfxAnswer(score) {
+  if (!audioCtx) return;
+  // score 0 = bright ding, score 3 = low thud
+  const freqs = [
+    [880, 1108.7, 0.08],  // score 0: bright happy
+    [659.3, 784, 0.07],   // score 1: neutral
+    [440, 349.2, 0.07],   // score 2: slightly flat
+    [220, 174.6, 0.09],   // score 3: low thud
+  ];
+  const pair = freqs[Math.min(score, 3)];
+  pair.slice(0,2).forEach((f, i) => {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = i === 0 ? 'triangle' : 'sine';
+    o.frequency.value = f;
+    const t = audioCtx.currentTime + i * 0.06;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(pair[2], t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.28);
+  });
+}
+
+function sfxReveal() {
+  if (!audioCtx) return;
+  // Rising arpeggio for result reveal
+  [261.6, 329.6, 392, 523.3, 659.3].forEach((f, i) => {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    const t = audioCtx.currentTime + i * 0.08;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.1, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.35);
+  });
+}
+
+// ── Nickname ──────────────────────────────────────────
+function updateCharCount(){
+  const v=document.getElementById('nicknameInput').value;
+  document.getElementById('charCount').textContent=`${v.length} / 10`;
+}
+function submitNickname(){
+  const raw=document.getElementById('nicknameInput').value.trim();
+  userName=raw||'神秘打工仔'; startQuiz();
+}
+
+// ── Quiz Logic ────────────────────────────────────────
+function startQuiz(){
+  current=0; total=0;
+  dimScores=[0,0,0,0,0]; dimMax=[0,0,0,0,0];
+  showScreen('quiz'); loadQuestion();
+}
+
+function loadQuestion(){
+  const q=questions[current];
+  document.getElementById('qNum').textContent=`第 ${current+1} 題 / 共 ${questions.length} 題`;
+  document.getElementById('qScore').textContent=current<5?'繼續加油！':current<10?'過半了！':'快好了！';
+  document.getElementById('progressFill').style.width=`${(current/questions.length)*100}%`;
+  document.getElementById('qEmoji').textContent=q.emoji;
+  document.getElementById('qText').textContent=q.text;
+  const container=document.getElementById('options');
+  container.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.innerHTML=`<span class="opt-letter">${'ABCD'[i]}</span>${opt.text}`;
+    btn.onclick=()=>selectOption(btn,opt.score,q.dim);
+    container.appendChild(btn);
+  });
+}
+
+function selectOption(btn,score,dim){
+  document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  total+=score;
+  dimScores[dim]+=score;
+  dimMax[dim]+=3;
+  sfxAnswer(score);
+  setTimeout(()=>{
+    current++;
+    if(current<questions.length) loadQuestion();
+    else showResult();
+  },400);
+}
+
+// ── Result ────────────────────────────────────────────
+function showResult(){
+  sfxReveal();
+  const maxScore=questions.length*3;
+  const pct=Math.round((total/maxScore)*100);
+  const persona=personas.find(p=>pct>=p.range[0]&&pct<=p.range[1])||personas[4];
+
+  // compute per-dim pct (0–100)
+  const dPct=dimScores.map((s,i)=>dimMax[i]>0?Math.round((s/dimMax[i])*100):0);
+
+  document.getElementById('resultHeader').textContent=`${userName} 的診斷結果出爐了！`;
+
+  // share card — use a small cat emoji stand-in for card
+  const catEmoji = {happy:'😺', chill:'😸', tired:'🙀', burnout:'😿', zombie:'💀'};
+  document.getElementById('shareIllo').textContent = catEmoji[persona.cat] || '🐱';
+  document.getElementById('shareName').textContent=userName;
+  document.getElementById('sharePct').textContent=`${pct}%`;
+  document.getElementById('shareTag').textContent=persona.type;
+  document.getElementById('shareVerdict').textContent=`我剛做完上班族厭世指數測驗，\n測出我的厭世指數高達 ${pct}%！\n我是「${persona.type}」\n你呢？趕快來測測看 👇`;
+
+  // meter
+  document.getElementById('meterLabel').textContent=`${userName} 的厭世指數 🔥`;
+  document.getElementById('meterFill').style.background=`linear-gradient(90deg,${persona.color},#FF6B35)`;
+  document.getElementById('meterPct').textContent=`${pct}%`;
+
+  // persona — SVG cat illustration
+  document.getElementById('personaIllo').innerHTML = catSVGs[persona.cat] || '';
+  document.getElementById('personaType').textContent=persona.type;
+  document.getElementById('personaSubtitle').textContent=persona.subtitle;
+  document.getElementById('personaDesc').textContent=persona.desc;
+
+  // advice
+  document.getElementById('adviceTitle').innerHTML=`💡 給 ${userName} 的專屬建議`;
+  const list=document.getElementById('adviceList');
+  list.innerHTML='';
+  persona.advice.forEach(a=>{const li=document.createElement('li');li.textContent=a;list.appendChild(li);});
+
+  // ── Save result to persistent storage ────────────────
+  saveResult({ userName, pct, persona, dPct });
+
+  // ── populate hidden screenshot card ──────────────────
+  document.getElementById('scName').textContent = `${userName} 的厭世診斷書`;
+  document.getElementById('scPct').textContent  = `${pct}%`;
+  document.getElementById('scTag').textContent  = persona.type;
+  document.getElementById('scCat').innerHTML    = catSVGs[persona.cat] || '';
+  document.getElementById('scDesc').textContent = persona.desc.slice(0, 60) + '…';
+  // store for shareToLine
+  window._lastPersona = persona;
+  window._lastPct     = pct;
+
+  showScreen('result');
+
+  setTimeout(()=>{
+    document.getElementById('meterFill').style.width=`${pct}%`;
+    drawRadar(dPct);
+    animateBars(dPct);
+  },200);
+
+  if(pct<50) launchConfetti();
+}
+
+// ── Radar Chart ───────────────────────────────────────
+function drawRadar(vals){
+  const canvas=document.getElementById('radarCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const cx=W/2, cy=H/2;
+  const R=Math.min(W,H)/2-48;
+  const N=5;
+  ctx.clearRect(0,0,W,H);
+
+  // angles: top = -90deg
+  const angles=Array.from({length:N},(_,i)=>(Math.PI*2/N)*i - Math.PI/2);
+
+  // grid rings
+  [0.25,0.5,0.75,1].forEach(r=>{
+    ctx.beginPath();
+    angles.forEach((a,i)=>{
+      const x=cx+Math.cos(a)*R*r, y=cy+Math.sin(a)*R*r;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.closePath();
+    ctx.strokeStyle=r===1?'rgba(61,43,31,0.2)':'rgba(61,43,31,0.08)';
+    ctx.lineWidth=r===1?2:1;
+    ctx.stroke();
+    if(r===1){
+      ctx.fillStyle='rgba(255,248,238,0)';ctx.fill();
+    }
+  });
+
+  // spokes
+  angles.forEach(a=>{
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(a)*R, cy+Math.sin(a)*R);
+    ctx.strokeStyle='rgba(61,43,31,0.1)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+  });
+
+  // data polygon (animated via requestAnimationFrame)
+  let frame=0, totalFrames=45;
+  function animate(){
+    ctx.clearRect(0,0,W,H);
+
+    // redraw grid
+    [0.25,0.5,0.75,1].forEach(r=>{
+      ctx.beginPath();
+      angles.forEach((a,i)=>{const x=cx+Math.cos(a)*R*r,y=cy+Math.sin(a)*R*r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+      ctx.closePath();
+      ctx.strokeStyle=r===1?'rgba(61,43,31,0.2)':'rgba(61,43,31,0.08)';
+      ctx.lineWidth=r===1?2:1; ctx.stroke();
+    });
+    angles.forEach(a=>{
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+      ctx.strokeStyle='rgba(61,43,31,0.1)';ctx.lineWidth=1;ctx.stroke();
+    });
+
+    const t=Math.min(frame/totalFrames,1);
+    const ease=1-(1-t)*(1-t);
+
+    // filled polygon
+    ctx.beginPath();
+    angles.forEach((a,i)=>{
+      const v=(vals[i]/100)*ease;
+      const x=cx+Math.cos(a)*R*v, y=cy+Math.sin(a)*R*v;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.closePath();
+    ctx.fillStyle='rgba(255,107,53,0.18)';
+    ctx.fill();
+    ctx.strokeStyle='#FF6B35';
+    ctx.lineWidth=2.5;
+    ctx.stroke();
+
+    // dots
+    angles.forEach((a,i)=>{
+      const v=(vals[i]/100)*ease;
+      const x=cx+Math.cos(a)*R*v, y=cy+Math.sin(a)*R*v;
+      ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);
+      ctx.fillStyle=dimColors[i];ctx.fill();
+      ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();
+    });
+
+    // labels (always full size)
+    ctx.font='bold 13px "Noto Sans TC", sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    angles.forEach((a,i)=>{
+      const lx=cx+Math.cos(a)*(R+32), ly=cy+Math.sin(a)*(R+32);
+      // bg pill
+      const label=`${dimEmoji[i]} ${dimNames[i]}`;
+      const tw=ctx.measureText(label).width;
+      const pw=tw+16, ph=22, rx=11, bx=lx-pw/2, by=ly-ph/2;
+      ctx.fillStyle='rgba(255,248,238,0.92)';
+      ctx.beginPath();
+      ctx.moveTo(bx+rx,by);ctx.lineTo(bx+pw-rx,by);ctx.arcTo(bx+pw,by,bx+pw,by+rx,rx);
+      ctx.lineTo(bx+pw,by+ph-rx);ctx.arcTo(bx+pw,by+ph,bx+pw-rx,by+ph,rx);
+      ctx.lineTo(bx+rx,by+ph);ctx.arcTo(bx,by+ph,bx,by+ph-rx,rx);
+      ctx.lineTo(bx,by+rx);ctx.arcTo(bx,by,bx+rx,by,rx);ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle=dimColors[i];
+      ctx.fillText(label,lx,ly);
+      // pct
+      ctx.font='bold 11px "Noto Sans TC"';
+      ctx.fillStyle='#3D2B1F';
+      ctx.fillText(`${vals[i]}%`,lx,ly+14);
+      ctx.font='bold 13px "Noto Sans TC", sans-serif';
+    });
+
+    frame++;
+    if(frame<=totalFrames) requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// ── Bar indicators ────────────────────────────────────
+function animateBars(dPct){
+  const container = document.getElementById('dimBars');
+  container.innerHTML = '';
+  dPct.forEach((v,i)=>{
+    container.innerHTML += `
+      <div class="dim-row">
+        <div class="dim-label">${dimEmoji[i]} ${dimNames[i]}</div>
+        <div class="dim-bar-wrap">
+          <div class="dim-bar-fill" id="dimBar${i}" style="background:${dimColors[i]}"></div>
+        </div>
+        <div class="dim-pct" id="dimPct${i}">0%</div>
+      </div>`;
+  });
+  dPct.forEach((v,i)=>{
+    const fill=document.getElementById(`dimBar${i}`);
+    const lbl=document.getElementById(`dimPct${i}`);
+    if(fill){setTimeout(()=>{fill.style.width=`${v}%`;},150+i*100);}
+    if(lbl){setTimeout(()=>{lbl.textContent=`${v}%`;},150+i*100);}
+  });
+}
+
+// ── Copy text ─────────────────────────────────────────
+function copyResult(){
+  const pct=document.getElementById('sharePct').textContent;
+  const tag=document.getElementById('shareTag').textContent;
+  const text=`【上班族厭世指數測驗】\n\n${userName} 的厭世指數：${pct}\n人格類型：${tag}\n\n我剛做完這個測驗，你也快來測測看，看你是哪種打工仔 👇`;
+  if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>showCopyToast());}
+  else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showCopyToast();}
+}
+
+// ── Share to LINE (iframe-safe) ────────────────────────
+async function shareToLine() {
+  const overlay = document.getElementById('captureOverlay');
+  overlay.classList.add('show');
+
+  try {
+    const card = document.getElementById('screenshotCard');
+    card.style.left    = '-9999px';
+    card.style.top     = '0px';
+    card.style.display = 'block';
+
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    const canvas = await html2canvas(card, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#FFF8EE',
+      logging: false,
+    });
+
+    card.style.left = '-9999px';
+    overlay.classList.remove('show');
+
+    // ── Step 1: auto-download the image ──────────────
+    const url = canvas.toDataURL('image/png');
+    const a   = document.createElement('a');
+    a.href     = url;
+    a.download = `厭世診斷書_${userName}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    // ── Step 2: show instruction toast ───────────────
+    showShareToast();
+
+  } catch (err) {
+    overlay.classList.remove('show');
+    console.error('Screenshot failed:', err);
+    showShareToast();
+  }
+}
+
+function showShareToast() {
+  // Remove any existing toast
+  const old = document.getElementById('shareToast');
+  if (old) old.remove();
+
+  const t = document.createElement('div');
+  t.id = 'shareToast';
+  t.innerHTML = `
+    <div style="font-size:20px;margin-bottom:6px;">📸 診斷書圖片已下載！</div>
+    <div style="font-size:13px;line-height:1.7;opacity:.9;">
+      開啟 LINE → 選擇聊天室<br>
+      點「＋」→「相簿」→ 選剛下載的圖片傳出去 🐱
+    </div>
+    <button onclick="document.getElementById('shareToast').remove()"
+      style="margin-top:12px;background:#FFD166;color:#3D2B1F;border:none;border-radius:20px;padding:7px 22px;font-weight:900;font-size:13px;cursor:pointer;">
+      知道了 👌
+    </button>
+  `;
+  t.style.cssText = `
+    position:fixed; bottom:0; left:0; right:0; z-index:10000;
+    background:#3D2B1F; color:white;
+    padding:20px 24px 32px; text-align:center;
+    border-radius:20px 20px 0 0;
+    box-shadow:0 -4px 20px rgba(0,0,0,.3);
+    animation: slideUp .35s cubic-bezier(.4,0,.2,1);
+    font-family:'Noto Sans TC',sans-serif;
+  `;
+  document.body.appendChild(t);
+
+  // auto-dismiss after 8s
+  setTimeout(() => { if (t.parentNode) t.remove(); }, 8000);
+}
+
+// add slideUp keyframe if not present
+if (!document.getElementById('shareToastStyle')) {
+  const s = document.createElement('style');
+  s.id = 'shareToastStyle';
+  s.textContent = '@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}';
+  document.head.appendChild(s);
+}
+
+function showCopyToast(msg) {
+  const m = msg || '✅ 診斷書已複製！快去分享給朋友';
+  const t = document.createElement('div');
+  t.textContent = m;
+  t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#3D2B1F;color:#FFD166;padding:12px 24px;border-radius:50px;font-size:14px;font-weight:700;box-shadow:4px 4px 0 #FF6B35;z-index:9999;white-space:nowrap;max-width:90vw;text-align:center;';
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+}
+
+// ── Persistent Storage ────────────────────────────────
+async function saveResult({ userName, pct, persona, dPct }) {
+  try {
+    // Load existing records
+    let records = [];
+    try {
+      const existing = await window.storage.get('quiz-results', true);
+      if (existing) records = JSON.parse(existing.value);
+    } catch(e) { records = []; }
+
+    // Append new record
+    const entry = {
+      id: Date.now(),
+      name: userName,
+      pct,
+      type: persona.type,
+      cat: persona.cat,
+      dims: { 身心耗損: dPct[0], 工作動力: dPct[1], 人際厭倦: dPct[2], 薪資怨念: dPct[3], 逃跑意願: dPct[4] },
+      time: new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }),
+    };
+    records.unshift(entry); // newest first
+
+    await window.storage.set('quiz-results', JSON.stringify(records), true);
+  } catch(e) {
+    console.warn('Storage save failed:', e);
+  }
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function restart(){
+  document.getElementById('nicknameInput').value='';
+  document.getElementById('charCount').textContent='0 / 10';
+  userName=''; showScreen('start');
+}
+
+// ── Confetti ──────────────────────────────────────────
+function launchConfetti(){
+  const box=document.getElementById('confetti'); box.innerHTML='';
+  const colors=['#FF6B35','#FFD166','#06D6A0','#EF476F','#118AB2'];
+  for(let i=0;i<60;i++){
+    const d=document.createElement('div'); d.className='dot';
+    const size=Math.random()*12+6;
+    d.style.cssText=`left:${Math.random()*100}%;width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${Math.random()*2+2}s;animation-delay:${Math.random()}s;`;
+    box.appendChild(d); d.addEventListener('animationend',()=>d.remove());
+  }
+}
+</script>
+</body>
+</html>
